@@ -56,11 +56,46 @@ data class PaymentGroup(
     val isFineSettled: Boolean get() = unpaidFineAmount <= 0.0
 }
 
+/** Qarzi bor bitta oy (jarimasiz). */
+data class MonthDebt(
+    val year: Int,
+    val month: Int,
+    val price: Double,
+    val paid: Double,
+) {
+    val debt: Double get() = (price - paid).coerceAtLeast(0.0)
+}
+
+/** Joylashgan oydan joriy oygacha qarzi bor oylar (bosh sahifadagi hisob bilan bir xil davr). */
+private fun monthDebts(
+    contract: ContractDomain,
+    payments: List<PaymentDomain>,
+    now: Long,
+): List<MonthDebt> {
+    fun monthIndex(millis: Long): Int {
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
+        return c.get(java.util.Calendar.YEAR) * 12 + c.get(java.util.Calendar.MONTH)
+    }
+    val first = monthIndex(contract.checkInDate)
+    val last = maxOf(first, monthIndex(now))
+    return (first..last).map { index ->
+        val year = index / 12
+        val month = index % 12 + 1
+        MonthDebt(
+            year = year,
+            month = month,
+            price = contract.priceFor(year, month),
+            paid = payments.filter { it.year == year && it.month == month }.sumOf { it.amount },
+        )
+    }.filter { it.debt > 0.0 }
+}
+
 data class ContractWithPayments(
     val contract: ContractDomain,
     val room: RoomDomain?,
     val payments: List<PaymentDomain>,
     val paymentGroups: List<PaymentGroup>,
+    val monthDebts: List<MonthDebt>,
 )
 
 data class TenantDetailsUiState(
@@ -88,7 +123,7 @@ private fun groupPayments(
             val (year, month) = key
             val finance = dev.samandar.propertymanager.viewmodel.tenant.utils.ContractMonthFinanceResolver.resolve(
                 contractStartDateMillis = contract.checkInDate,
-                agreedPrice = contract.agreedPrice,
+                agreedPrice = contract.priceFor(year, month),
                 monthPayments = monthPayments,
                 year = year,
                 month = month,
@@ -157,6 +192,7 @@ class TenantDetailsViewModel @Inject constructor(
                                 room = room,
                                 payments = payments,
                                 paymentGroups = groupPayments(payments, contract, fineSettings, now),
+                                monthDebts = monthDebts(contract, payments, now),
                             )
                         }
                     }.awaitAll()

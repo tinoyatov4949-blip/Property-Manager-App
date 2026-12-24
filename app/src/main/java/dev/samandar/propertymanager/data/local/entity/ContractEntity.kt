@@ -42,5 +42,9 @@ data class ContractEntity(
     // kutilgan summa = agreedPrice × oylar soni + priceAdjustment.
     // Har safar narx o'zgarganda (eski − yangi) × (o'sha paytgacha o'tgan oylar) qo'shiladi.
     @androidx.room.ColumnInfo(defaultValue = "0")
-    val priceAdjustment: Double = 0.0
+    val priceAdjustment: Double = 0.0,
+
+    // Narxlar tarixi: "kuchgaKirganSana:eskiNarx;..." — o'tgan oylar o'z narxida qoladi
+    @androidx.room.ColumnInfo(defaultValue = "''")
+    val priceHistory: String = ""
 )

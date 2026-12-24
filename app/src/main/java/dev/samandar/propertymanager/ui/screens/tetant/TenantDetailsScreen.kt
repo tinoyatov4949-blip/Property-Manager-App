@@ -321,6 +321,10 @@ fun TenantDetailsScreen(
                             )
                         }
 
+                        if (isActive) {
+                            item { MonthDebtCard(contract.monthDebts) }
+                        }
+
                         item {
                             PaymentsHistoryCard(
                                 paymentGroups = contract.paymentGroups,
@@ -1071,6 +1075,59 @@ private fun formatBirthDate(millis: Long): String =
 // 2. SHARTNOMA KARTASI
 // isFinished = true → xira + "Tugagan" banner, lekin barcha ma'lumotlar ko'rinadi
 // ----------------------------------------------------------------------------------
+
+@Composable
+private fun MonthDebtCard(debts: List<dev.samandar.propertymanager.viewmodel.tenant.MonthDebt>) {
+    val months = stringArrayResource(R.array.add_payment_months)
+    fun money(value: Double) = String.format(Locale.US, "%,.0f", value).replace(',', ' ')
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                stringResource(R.string.month_debt_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (debts.isEmpty()) {
+                Text(stringResource(R.string.month_debt_none))
+            } else {
+                debts.forEach { item ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${months[item.month - 1]} ${item.year}")
+                            Text(
+                                stringResource(R.string.month_debt_details, money(item.price), money(item.paid)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(money(item.debt), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                HorizontalDivider()
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.month_debt_total),
+                        modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        money(debts.sumOf { it.debt }),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun ContractCard(

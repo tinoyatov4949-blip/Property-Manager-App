@@ -176,7 +176,7 @@ fun AddPaymentScreen(
                 month = selectedMonth,
                 year = selectedYear,
                 paymentDate = paymentDate,
-                totalContractPrice = it.contract.agreedPrice,
+                totalContractPrice = it.contract.priceFor(selectedYear, selectedMonth),
                 checkInDate = it.contract.checkInDate
             )
         }
@@ -307,12 +307,12 @@ fun AddPaymentScreen(
 
                         // ══ HOLAT C — Hammasi to'langan: toza UI, hech qanday input yo'q ══
                         PaymentScreenMode.FULLY_SETTLED -> FullySettledCard(
-                            agreedPrice = selectedContract!!.contract.agreedPrice
+                            agreedPrice = selectedContract!!.contract.priceFor(selectedYear, selectedMonth)
                         )
 
                         // ══ HOLAT B — Faqat jarima qoldi: FAQAT jarima input ══
                         PaymentScreenMode.FINE_ONLY -> FineOnlyPaymentSection(
-                            agreedPrice = selectedContract!!.contract.agreedPrice,
+                            agreedPrice = selectedContract!!.contract.priceFor(selectedYear, selectedMonth),
                             fineAmount = fineAmount,
                             delayDays = delayDays,
                             fineAmountText = fineAmountText,
@@ -323,7 +323,7 @@ fun AddPaymentScreen(
 
                         // ══ HOLAT A — Oddiy oqim: shartnoma summasi (+jarima agar bor bo'lsa) ══
                         PaymentScreenMode.NORMAL -> NormalPaymentSection(
-                            agreedPrice = selectedContract!!.contract.agreedPrice,
+                            agreedPrice = selectedContract!!.contract.priceFor(selectedYear, selectedMonth),
                             remainingDebt = remainingDebt,
                             fineAmount = fineAmount,
                             delayDays = delayDays,
@@ -368,7 +368,7 @@ fun AddPaymentScreen(
                                     fineAmountToPay = parsedFineAmount,
                                     year = selectedYear,
                                     month = selectedMonth,
-                                    totalPrice = it.contract.agreedPrice,
+                                    totalPrice = it.contract.priceFor(selectedYear, selectedMonth),
                                     checkInDate = it.contract.checkInDate
                                 )
                             }
@@ -390,7 +390,7 @@ fun AddPaymentScreen(
                                     paymentDate = paymentDate,
                                     year = selectedYear,
                                     month = selectedMonth,
-                                    totalPrice = it.contract.agreedPrice,
+                                    totalPrice = it.contract.priceFor(selectedYear, selectedMonth),
                                     checkInDate = it.contract.checkInDate
                                 )
                             }
@@ -424,7 +424,7 @@ fun AddPaymentScreen(
                     month = m,
                     year = y,
                     paymentDate = System.currentTimeMillis(),
-                    totalContractPrice = contract.agreedPrice
+                    totalContractPrice = contract.priceFor(y, m)
                 )
             }
         )

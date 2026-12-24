@@ -51,7 +51,8 @@ data class ContractWithPayments(
             houseId = contract.houseId,
             nextPrice = contract.nextPrice,
             nextPriceFrom = contract.nextPriceFrom,
-            priceAdjustment = contract.priceAdjustment
+            priceAdjustment = contract.priceAdjustment,
+            priceHistory = contract.priceHistory
         )
     }
 }

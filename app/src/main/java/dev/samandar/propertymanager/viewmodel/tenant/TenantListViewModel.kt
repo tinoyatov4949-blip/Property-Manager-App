@@ -184,7 +184,7 @@ class TenantListViewModel @Inject constructor(
                 // bir-biridan farq qilmaydi.
                 val finance = ContractMonthFinanceResolver.resolve(
                     contractStartDateMillis = targetContract.checkInDate,
-                    agreedPrice = targetContract.agreedPrice,
+                    agreedPrice = targetContract.priceFor(filter.year, filter.month),
                     monthPayments = monthPayments,
                     year = filter.year,
                     month = filter.month,
@@ -201,7 +201,7 @@ class TenantListViewModel @Inject constructor(
                     contractStatus = targetContract.status,
                     paymentStatus = finance.status,
                     paidAmount = finance.totalPaid,
-                    agreedPrice = targetContract.agreedPrice,
+                    agreedPrice = targetContract.priceFor(filter.year, filter.month),
                     totalFineAmount = finance.totalFineAmount,
                     unpaidFineAmount = finance.unpaidFineAmount,
                     contractId = targetContract.id,

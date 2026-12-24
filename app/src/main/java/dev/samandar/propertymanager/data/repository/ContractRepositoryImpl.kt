@@ -102,7 +102,9 @@ class ContractRepositoryImpl @Inject constructor(
             val monthsAtOldPrice = monthsBetween(contract.checkInDate, effective)
             val adjustment = contract.priceAdjustment +
                     (contract.agreedPrice - newPrice) * monthsAtOldPrice
-            dao.applyNextPrice(contract.id, newPrice, adjustment)
+            val entry = "$effective:${contract.agreedPrice}"
+            val history = if (contract.priceHistory.isEmpty()) entry else "${contract.priceHistory};$entry"
+            dao.applyNextPrice(contract.id, newPrice, adjustment, history)
         }
         return due.size
     }

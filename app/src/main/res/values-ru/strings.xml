@@ -1105,4 +1105,8 @@
     <string name="error_house_update_failed">Ошибка при обновлении</string>
     <string name="error_house_delete_failed">Ошибка при удалении</string>
 
+    <string name="month_debt_title">Долг по месяцам</string>
+    <string name="month_debt_none">Долгов нет</string>
+    <string name="month_debt_details">Цена %1$s · оплачено %2$s</string>
+    <string name="month_debt_total">Общий долг</string>
 </resources>

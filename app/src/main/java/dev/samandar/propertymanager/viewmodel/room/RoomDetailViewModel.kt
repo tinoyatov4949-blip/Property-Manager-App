@@ -176,7 +176,7 @@ class RoomDetailViewModel @Inject constructor(
 
         val thisMonthPaid = thisMonthPayments.sumOf { it.amount }
         val finePaidThisMonth = thisMonthPayments.sumOf { it.fineAmount }
-        val debtAmount = (contract.agreedPrice - thisMonthPaid).coerceAtLeast(0.0)
+        val debtAmount = (contract.priceFor(year, month) - thisMonthPaid).coerceAtLeast(0.0)
         val isContractPortionSettled = debtAmount <= 0.0
 
         // Jarimani hisoblash uchun "referens sana":
@@ -218,7 +218,7 @@ class RoomDetailViewModel @Inject constructor(
             contractId = contract.id,
             checkInDate = contract.checkInDate,
             endDate = contract.endDate,
-            agreedPrice = contract.agreedPrice,
+            agreedPrice = contract.priceFor(year, month),
             daysLiving = daysLiving,
             thisMonthPaid = thisMonthPaid,
             totalPaid = allPayments.sumOf { it.amount },

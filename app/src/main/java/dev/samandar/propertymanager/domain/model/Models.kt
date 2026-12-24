@@ -74,8 +74,31 @@ data class ContractDomain(
     val nextPriceFrom: Long? = null,
 
     // Narx o'zgargandan keyingi umumiy qarz tuzatishi (ContractEntity.priceAdjustment)
-    val priceAdjustment: Double = 0.0
+    val priceAdjustment: Double = 0.0,
+
+    // Narxlar tarixi (ContractEntity.priceHistory)
+    val priceHistory: String = ""
 ){
+    /** Berilgan oy (month: 1..12) uchun shartnoma narxi. */
+    fun priceFor(year: Int, month: Int): Double {
+        val target = year * 12 + month - 1
+        fun monthIndex(millis: Long): Int {
+            val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
+            return c.get(java.util.Calendar.YEAR) * 12 + c.get(java.util.Calendar.MONTH)
+        }
+        val oldPrice = priceHistory.split(';')
+            .filter { it.isNotBlank() }
+            .map { it.substringBefore(':').toLong() to it.substringAfter(':').toDouble() }
+            .sortedBy { it.first }
+            .firstOrNull { monthIndex(it.first) > target }
+            ?.second
+        if (oldPrice != null) return oldPrice
+        if (nextPrice != null && nextPriceFrom != null && target >= monthIndex(nextPriceFrom)) {
+            return nextPrice
+        }
+        return agreedPrice
+    }
+
     val regStatus: RegistrationStatus
         get() = when {
             !isRegistered -> RegistrationStatus.NOT_REGISTERED

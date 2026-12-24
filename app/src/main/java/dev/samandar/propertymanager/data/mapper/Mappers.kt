@@ -85,7 +85,8 @@ fun ContractEntity.toDomain() = ContractDomain(
     regEndDate = regEndDate,
     nextPrice = nextPrice,
     nextPriceFrom = nextPriceFrom,
-    priceAdjustment = priceAdjustment
+    priceAdjustment = priceAdjustment,
+    priceHistory = priceHistory
 )
 
 fun ContractDomain.toEntity() = ContractEntity(
@@ -103,7 +104,8 @@ fun ContractDomain.toEntity() = ContractEntity(
     regEndDate = regEndDate,
     nextPrice = nextPrice,
     nextPriceFrom = nextPriceFrom,
-    priceAdjustment = priceAdjustment
+    priceAdjustment = priceAdjustment,
+    priceHistory = priceHistory
 )
 
 // --- Payment ---

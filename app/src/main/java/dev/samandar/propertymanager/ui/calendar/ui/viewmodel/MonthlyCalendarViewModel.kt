@@ -292,7 +292,7 @@ class MonthlyCalendarViewModel @Inject constructor(
             // Faqat isPaid flagiga emas, haqiqiy summaga qaraymiz — shu orqali qisman to'lov
             // "to'liq to'landi" deb noto'g'ri hisoblanib qolmaydi.
             dayContracts.forEach { cwd ->
-                val dueAmount = cwd.contract.agreedPrice
+                val dueAmount = cwd.contract.priceFor(year, month)
                 val paidAmount = monthPayments
                     .filter { it.contractId == cwd.contract.id && it.isPaid }
                     .sumOf { it.amount }
@@ -360,7 +360,7 @@ class MonthlyCalendarViewModel @Inject constructor(
             Log.d("DEBUG_PHOTO", "Name: ${cwd.tenantName}, Path: ${cwd.photoPath}")
 
             val contract = cwd.contract
-            val dueAmount = contract.agreedPrice
+            val dueAmount = contract.priceFor(date.year, date.monthValue)
 
             // Shu kontrakt uchun shu oyda qilingan (isPaid=true) BARCHA to'lovlar yig'indisi.
             // Bir nechta qisman to'lov bo'lsa ham, hammasi shu yerda jamlanadi.
@@ -407,7 +407,7 @@ class MonthlyCalendarViewModel @Inject constructor(
             id = contract.id.toString(),
             tenantName = cwd.tenantName.ifBlank { context.getString(R.string.calendar_unknown_tenant) },
             propertyUnit = cwd.roomNumber.ifBlank { "—" },
-            agreedPrice = contract.agreedPrice,
+            agreedPrice = contract.priceFor(date.year, date.monthValue),
             startDate = start,
             endDate = end,
             isActive = contract.status == ContractStatus.ACTIVE,

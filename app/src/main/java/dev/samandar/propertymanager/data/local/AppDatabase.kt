@@ -21,7 +21,7 @@ import dev.samandar.propertymanager.data.local.entity.*
         HouseEntity::class
 
     ],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -51,7 +51,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 DB_NAME
             )
-                .addMigrations(MIGRATION_14_15)
+                .addMigrations(MIGRATION_14_15, MIGRATION_15_16)
                 .build()
         }
 
@@ -64,6 +64,13 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE contracts ADD COLUMN nextPrice REAL")
                 db.execSQL("ALTER TABLE contracts ADD COLUMN nextPriceFrom INTEGER")
                 db.execSQL("ALTER TABLE contracts ADD COLUMN priceAdjustment REAL NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** 15 -> 16: narxlar tarixi. Faqat ustun qo'shiladi. */
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE contracts ADD COLUMN priceHistory TEXT NOT NULL DEFAULT ''")
             }
         }
 

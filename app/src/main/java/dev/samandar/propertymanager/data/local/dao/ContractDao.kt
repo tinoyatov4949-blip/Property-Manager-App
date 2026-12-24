@@ -58,8 +58,8 @@ interface ContractDao {
     suspend fun getContractsWithDueNextPrice(now: Long): List<ContractEntity>
 
     // Narxni qo'llash: yangi agreedPrice + yangilangan tuzatma, reja tozalanadi
-    @Query("UPDATE contracts SET agreedPrice = :price, priceAdjustment = :adjustment, nextPrice = NULL, nextPriceFrom = NULL WHERE id = :id")
-    suspend fun applyNextPrice(id: Int, price: Double, adjustment: Double)
+    @Query("UPDATE contracts SET agreedPrice = :price, priceAdjustment = :adjustment, priceHistory = :history, nextPrice = NULL, nextPriceFrom = NULL WHERE id = :id")
+    suspend fun applyNextPrice(id: Int, price: Double, adjustment: Double, history: String)
 
     // 2b. To'liq TARIX: xona o'chirilgan (roomId = NULL) shartnomalar ham yo'qolmaydi (LEFT JOIN)
     @Query("""
