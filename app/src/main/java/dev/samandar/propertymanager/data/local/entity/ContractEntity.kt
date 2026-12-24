@@ -31,5 +31,16 @@ data class ContractEntity(
     // Propiska maydonlari
     val isRegistered: Int = 0, // 0 = false, 1 = true
     val regStartDate: Long? = null,
-    val regEndDate: Long? = null
+    val regEndDate: Long? = null,
+
+    // Rejalashtirilgan narx: tarif narxi o'zgarganda amaldagi shartnoma narxi
+    // keyingi oyning 1-sanasidan (nextPriceFrom) shu narxga o'tadi.
+    val nextPrice: Double? = null,
+    val nextPriceFrom: Long? = null,
+
+    // Narx o'zgargandan keyin umumiy qarzni to'g'ri hisoblash uchun tuzatish:
+    // kutilgan summa = agreedPrice × oylar soni + priceAdjustment.
+    // Har safar narx o'zgarganda (eski − yangi) × (o'sha paytgacha o'tgan oylar) qo'shiladi.
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val priceAdjustment: Double = 0.0
 )

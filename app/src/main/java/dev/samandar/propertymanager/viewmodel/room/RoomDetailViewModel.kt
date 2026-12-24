@@ -282,24 +282,25 @@ class RoomDetailViewModel @Inject constructor(
             return
         }
 
-        val isPriceChanged = newRoom.tariffs.any { newTariff ->
+        // MUHIM: tarif narxi o'zgarganda amaldagi shartnomalar TUGATILMAYDI.
+        // Eski shartnomalar har bir ijarachining KEYINGI TO'LOV sanasigacha eski narxda davom etadi
+        // va shu sanadan yangi narxga o'tadi (nextPrice / nextPriceFrom). Yangi joylashtirishlar
+        // esa darhol yangi narxda tuziladi. Avval bu yerda barcha faol shartnomalar
+        // avtomatik FINISHED qilinardi va ijarachilar arxivga tushib qolardi.
+        val changedTariffs = newRoom.tariffs.filter { newTariff ->
             val oldTariff = currentRoom.tariffs.find { it.id == newTariff.id }
-            oldTariff?.price != newTariff.price
+            oldTariff != null && oldTariff.price != newTariff.price
         }
-
         viewModelScope.launch {
             runCatching {
-                if (isPriceChanged && activeTenants.isNotEmpty()) {
-                    activeTenants.forEach { tenant ->
-                        contractRepository.updateContractStatus(
-                            contractId = tenant.contractId,
-                            newStatus = ContractStatus.FINISHED,
-                            endDate = System.currentTimeMillis(),
-                            houseId = houseId
-                        )
-                    }
-                }
                 roomRepository.updateRoom(newRoom.copy(houseId = houseId))
+                changedTariffs.forEach { tariff ->
+                    contractRepository.scheduleNextPriceForTariff(
+                        tariffId = tariff.id,
+                        houseId = houseId,
+                        price = tariff.price
+                    )
+                }
             }.onSuccess {
                 _uiEvent.send(RoomUiEvent.Success("Xona va tariflar muvaffaqiyatli yangilandi"))
             }.onFailure { e ->

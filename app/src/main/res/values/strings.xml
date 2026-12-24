@@ -99,7 +99,7 @@
     <string name="update_room_error_capacity_min">Kamida %1$d kishi bo\'lishi kerak</string>
     <string name="update_room_error_price_blank">Narxni kiriting</string>
     <string name="update_room_error_price_zero">Narx 0 dan katta bo\'lishi kerak</string>
-    <string name="update_room_price_warning">Narx o\'zgarishi aktiv shartnomalarga ta\'sir qiladi</string>
+    <string name="update_room_price_warning">Joriy ijarachilar uchun yangi narx keyingi to\'lovdan boshlanadi (ularning keyingi oydagi to\'lov kunidan). Yangi ijarachilar yangi narxda joylashtiriladi.</string>
     <string name="update_room_save">Saqlash</string>
     <string name="update_room_cancel">Bekor qilish</string>
 
@@ -184,6 +184,9 @@
     <string name="settings_backup_subtitle">Ma\'lumotlarni Drive\'ga saqlash</string>
     <string name="settings_restore_title">Ma\'lumotlarni tiklash</string>
     <string name="settings_restore_subtitle">Drive\'dan oxirgi zaxirani yuklash</string>
+    <string name="settings_restore_confirm_title">Ma\'lumotlarni tiklaysizmi?</string>
+    <string name="settings_restore_confirm_message">Butun baza Drive\'dagi zaxira nusxasi bilan almashtiriladi. Zaxira yaratilgandan keyingi barcha o\'zgarishlar (shartnomalar holati, to\'lovlar, yangi ijarachilar) yo\'qoladi. Joriy baza nusxasi qurilmada avtomatik saqlab qo\'yiladi.</string>
+    <string name="settings_restore_confirm_action">Ha, tiklash</string>
     <string name="settings_logout_title">Hisobdan chiqish</string>
 
     <!-- ProfileCard -->
@@ -1050,6 +1053,34 @@
 
     <string name="archive_title">Arxiv</string>
     <string name="archive_subtitle">%1$d ta arxivlangan ijarachi</string>
+    <string name="archive_subtitle_contracts">Tugagan shartnomalar: %1$d</string>
+    <string name="archive_filter_all_periods">Barcha davr</string>
+    <string name="archive_filter_year">Yil</string>
+    <string name="archive_filter_all_months">Butun yil</string>
+    <string name="archive_room_label">Xona %1$s</string>
+    <string name="archive_recheckin">Qayta joylash</string>
+
+    <string name="registry_title">Ijarachilar reyestri</string>
+    <string name="registry_subtitle">Jami odamlar: %1$d</string>
+    <string name="registry_button">Reyestr</string>
+    <string name="registry_status_current">Hozir yashaydi</string>
+    <string name="registry_status_former">Avval yashagan</string>
+    <string name="registry_birth">Tug\'ilgan sana: %1$s</string>
+    <string name="registry_no_stays">Shartnomalar yo\'q</string>
+    <string name="registry_now">hozirgacha</string>
+
+    <string name="recheckin_title">Qayta joylash</string>
+    <string name="recheckin_note">Eski shartnoma o\'zgarmaydi — ijarachi uchun yangi shartnoma tuziladi.</string>
+    <string name="recheckin_pick_room">Xonani tanlang</string>
+    <string name="recheckin_pick_tariff">Tarifni tanlang</string>
+    <string name="recheckin_date">Joylashish sanasi</string>
+    <string name="recheckin_confirm">Joylash</string>
+    <string name="recheckin_no_rooms">Bo\'sh joyli xona yo\'q</string>
+    <string name="recheckin_room_item">Xona %1$s · bo\'sh joy: %2$d</string>
+    <string name="recheckin_tariff_item">%1$s · bo\'sh: %2$d</string>
+    <string name="recheckin_error_active">Ijarachining faol shartnomasi allaqachon bor</string>
+    <string name="recheckin_error_pick">Xona va tarifni tanlang</string>
+    <string name="recheckin_error_full">Tanlangan xonada bo\'sh joy qolmadi</string>
 
 
     <string name="action_copy">Nusxalash</string>

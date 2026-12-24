@@ -40,6 +40,8 @@ import dev.samandar.propertymanager.ui.screens.dashboard.RoomDetail.RoomDetailSc
 import dev.samandar.propertymanager.ui.screens.dashboard.arxivScreen.ArxivScreen
 import dev.samandar.propertymanager.ui.screens.dashboard.screen.DashboardScreen
 import dev.samandar.propertymanager.ui.screens.houseDashboard.HouseScreen
+import dev.samandar.propertymanager.ui.screens.tenant.ReCheckInScreen
+import dev.samandar.propertymanager.ui.screens.registry.RegistryScreen
 import dev.samandar.propertymanager.ui.screens.tenant.TenantDetailsScreen
 import dev.samandar.propertymanager.ui.screens.tenant.TenantListScreen
 import dev.samandar.propertymanager.ui.screens.tetant.components.RegistrationEditDialog
@@ -241,6 +243,9 @@ fun AppNavigation(
                 },
                 onArchiveClick = {
                     navController.navigate(Screen.Archive.createRoute(houseId))
+                },
+                onRegistryClick = {
+                    navController.navigate(Screen.Registry.createRoute(houseId))
                 },
                 navController = navController
             )
@@ -472,6 +477,59 @@ fun AppNavigation(
                 onBackClick = { navController.popBackStack() },
                 onTenantClick = { tenantId ->
                     navController.navigate(Screen.TenantDetails.createRoute(houseId, tenantId))
+                },
+                onReCheckInClick = { tenantId ->
+                    navController.navigate(Screen.ReCheckIn.createRoute(houseId, tenantId))
+                }
+            )
+        }
+
+        // ── Qayta joylash: eski ijarachi + YANGI shartnoma ──────────────
+        composable(
+            route = Screen.ReCheckIn.route,
+            arguments = listOf(
+                navArgument("houseId") { type = NavType.IntType },
+                navArgument("tenantId") { type = NavType.IntType }
+            ),
+            enterTransition = defaultEnter,
+            exitTransition = defaultExit,
+            popEnterTransition = defaultPopEnter,
+            popExitTransition = defaultPopExit,
+        ) { backStackEntry ->
+            val houseId = backStackEntry.arguments?.getInt("houseId") ?: return@composable
+            val tenantId = backStackEntry.arguments?.getInt("tenantId") ?: return@composable
+
+            ReCheckInScreen(
+                onBackClick = { navController.popBackStack() },
+                onDone = {
+                    // Yangi shartnoma tuzildi — ijarachi sahifasiga o'tamiz
+                    navController.navigate(Screen.TenantDetails.createRoute(houseId, tenantId)) {
+                        popUpTo(Screen.ReCheckIn.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // ── Ijarachilar reyestri ─────────────────────────────────────────
+        composable(
+            route = Screen.Registry.route,
+            arguments = listOf(
+                navArgument("houseId") { type = NavType.IntType }
+            ),
+            enterTransition = defaultEnter,
+            exitTransition = defaultExit,
+            popEnterTransition = defaultPopEnter,
+            popExitTransition = defaultPopExit,
+        ) { backStackEntry ->
+            val houseId = backStackEntry.arguments?.getInt("houseId") ?: return@composable
+
+            RegistryScreen(
+                onBackClick = { navController.popBackStack() },
+                onTenantClick = { tenantId ->
+                    navController.navigate(Screen.TenantDetails.createRoute(houseId, tenantId))
+                },
+                onReCheckInClick = { tenantId ->
+                    navController.navigate(Screen.ReCheckIn.createRoute(houseId, tenantId))
                 }
             )
         }

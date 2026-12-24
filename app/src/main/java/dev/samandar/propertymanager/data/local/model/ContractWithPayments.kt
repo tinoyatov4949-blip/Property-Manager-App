@@ -48,7 +48,10 @@ data class ContractWithPayments(
                 )
             },
             tariffId = contract.tariffId,
-            houseId = contract.houseId
+            houseId = contract.houseId,
+            nextPrice = contract.nextPrice,
+            nextPriceFrom = contract.nextPriceFrom,
+            priceAdjustment = contract.priceAdjustment
         )
     }
 }

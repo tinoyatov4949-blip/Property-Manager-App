@@ -67,7 +67,14 @@ data class ContractDomain(
     // Propiska maydonlari
     val isRegistered: Boolean = false,
     val regStartDate: Long? = null,
-    val regEndDate: Long? = null
+    val regEndDate: Long? = null,
+
+    // Keyingi oydan kuchga kiradigan narx (rejalashtirilgan)
+    val nextPrice: Double? = null,
+    val nextPriceFrom: Long? = null,
+
+    // Narx o'zgargandan keyingi umumiy qarz tuzatishi (ContractEntity.priceAdjustment)
+    val priceAdjustment: Double = 0.0
 ){
     val regStatus: RegistrationStatus
         get() = when {

@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.samandar.propertymanager.data.local.converter.Converters
 import dev.samandar.propertymanager.data.local.dao.*
 import dev.samandar.propertymanager.data.local.entity.*
@@ -19,7 +21,7 @@ import dev.samandar.propertymanager.data.local.entity.*
         HouseEntity::class
 
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -48,7 +50,21 @@ abstract class AppDatabase : RoomDatabase() {
                 context.applicationContext,
                 AppDatabase::class.java,
                 DB_NAME
-            ).build()
+            )
+                .addMigrations(MIGRATION_14_15)
+                .build()
+        }
+
+        /**
+         * 14 -> 15: shartnomaga "keyingi oydan kuchga kiradigan narx" maydonlari qo'shildi.
+         * Faqat ustun qo'shiladi — mavjud ma'lumotlar o'zgarmaydi.
+         */
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE contracts ADD COLUMN nextPrice REAL")
+                db.execSQL("ALTER TABLE contracts ADD COLUMN nextPriceFrom INTEGER")
+                db.execSQL("ALTER TABLE contracts ADD COLUMN priceAdjustment REAL NOT NULL DEFAULT 0")
+            }
         }
 
         /**

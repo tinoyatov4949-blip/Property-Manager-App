@@ -78,4 +78,14 @@ sealed class Screen(val route: String) {
     object Archive : Screen("archive/{houseId}") {
         fun createRoute(houseId: Int) = "archive/$houseId"
     }
+
+    // Eski ijarachini yangi shartnoma bilan qayta joylash
+    object ReCheckIn : Screen("recheckin/{houseId}/{tenantId}") {
+        fun createRoute(houseId: Int, tenantId: Int) = "recheckin/$houseId/$tenantId"
+    }
+
+    // Barcha ijarachilar reyestri (qidiruv + shartnomalar tarixi)
+    object Registry : Screen("registry/{houseId}") {
+        fun createRoute(houseId: Int) = "registry/$houseId"
+    }
 }

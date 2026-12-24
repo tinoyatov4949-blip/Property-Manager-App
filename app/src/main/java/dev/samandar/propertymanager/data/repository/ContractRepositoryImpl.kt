@@ -50,6 +50,84 @@ class ContractRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun scheduleNextPriceForTariff(
+        tariffId: Int, houseId: Int, price: Double, now: Long
+    ) {
+        dao.getActiveContractsByTariff(tariffId, houseId).forEach { contract ->
+            if (contract.agreedPrice == price) {
+                // Narx joriy narxga teng — oldingi reja bekor qilinadi
+                dao.setNextPrice(contract.id, null, null)
+            } else {
+                dao.setNextPrice(contract.id, price, nextPaymentDate(contract.checkInDate, now))
+            }
+        }
+    }
+
+    /**
+     * Keyingi to'lov sanasi: ijarachi joylashgan kunning keyingi oylardagi sanasi
+     * (masalan, 5-kuni joylashgan bo'lsa — har oyning 5-si; 31-kuni bo'lsa va oyda 31 kun
+     * bo'lmasa — oyning oxirgi kuni). Hozirdan KEYINGI birinchi shunday sana qaytariladi,
+     * shuning uchun bugungi to'lov hali eski narxda bo'ladi.
+     */
+    private fun nextPaymentDate(checkInDate: Long, now: Long): Long {
+        val day = java.util.Calendar.getInstance()
+            .apply { timeInMillis = checkInDate }
+            .get(java.util.Calendar.DAY_OF_MONTH)
+        var monthsAhead = 1
+        while (true) {
+            val candidate = java.util.Calendar.getInstance().apply {
+                timeInMillis = checkInDate
+                set(java.util.Calendar.DAY_OF_MONTH, 1)
+                set(java.util.Calendar.HOUR_OF_DAY, 0)
+                set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+                add(java.util.Calendar.MONTH, monthsAhead)
+                set(
+                    java.util.Calendar.DAY_OF_MONTH,
+                    minOf(day, getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
+                )
+            }.timeInMillis
+            if (candidate > now) return candidate
+            monthsAhead++
+        }
+    }
+
+    override suspend fun applyDueNextPrices(now: Long): Int {
+        val due = dao.getContractsWithDueNextPrice(now)
+        due.forEach { contract ->
+            val newPrice = contract.nextPrice ?: return@forEach
+            val effective = contract.nextPriceFrom ?: return@forEach
+            // Narx o'zgarguncha eski narxda hisoblangan oylar soni (to'lov kuni bo'yicha)
+            val monthsAtOldPrice = monthsBetween(contract.checkInDate, effective)
+            val adjustment = contract.priceAdjustment +
+                    (contract.agreedPrice - newPrice) * monthsAtOldPrice
+            dao.applyNextPrice(contract.id, newPrice, adjustment)
+        }
+        return due.size
+    }
+
+    private fun monthsBetween(startMillis: Long, endMillis: Long): Int {
+        val start = java.util.Calendar.getInstance().apply { timeInMillis = startMillis }
+        val end = java.util.Calendar.getInstance().apply { timeInMillis = endMillis }
+        val diff = (end.get(java.util.Calendar.YEAR) - start.get(java.util.Calendar.YEAR)) * 12 +
+                (end.get(java.util.Calendar.MONTH) - start.get(java.util.Calendar.MONTH))
+        return diff.coerceAtLeast(0)
+    }
+
+    override fun getContractHistory(houseId: Int): Flow<List<ContractWithDetails>> {
+        return dao.getContractHistory(houseId).map { list ->
+            list.map { joinResult ->
+                ContractWithDetails(
+                    contract = joinResult.contract.toDomain(),
+                    roomNumber = joinResult.roomNumber,
+                    tenantName = joinResult.tenantName,
+                    photoPath = joinResult.tenantPhotoPath
+                )
+            }
+        }
+    }
+
     override suspend fun getActiveContractCountForRoom(roomId: Int, houseId: Int): Int {
         return dao.getActiveContractCountForRoom(roomId, houseId)
     }

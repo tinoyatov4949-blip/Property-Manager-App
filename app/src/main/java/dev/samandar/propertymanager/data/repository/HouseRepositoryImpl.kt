@@ -97,7 +97,8 @@ class HouseRepositoryImpl @Inject constructor(
         val nowMillis = System.currentTimeMillis()
         return rows.sumOf { row ->
             val monthsElapsed = monthsBetween(row.checkInDate, nowMillis) + 1
-            val expected = row.agreedPrice * monthsElapsed
+            // priceAdjustment — narx o'zgargan bo'lsa, o'tgan oylar eski narxda hisoblanadi
+            val expected = row.agreedPrice * monthsElapsed + row.priceAdjustment
             (expected - row.totalPaid).coerceAtLeast(0.0)
         }
     }

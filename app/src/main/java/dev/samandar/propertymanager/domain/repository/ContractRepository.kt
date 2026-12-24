@@ -14,6 +14,9 @@ interface ContractRepository {
     // 2. Barcha kontraktlar (Xonadon bo'yicha)
     fun getAllContracts(houseId: Int): Flow<List<ContractWithDetails>>
 
+    // 2b. To'liq tarix (arxiv va reyestr uchun): xonasi o'chirilgan shartnomalar ham kiradi
+    fun getContractHistory(houseId: Int): Flow<List<ContractWithDetails>>
+
     // 3. ID bo'yicha olish
     suspend fun getContractById(id: Int, houseId: Int): ContractDomain?
 
@@ -57,6 +60,18 @@ interface ContractRepository {
 
     // Shartnomani o'chirish
     suspend fun deleteContract(id: Int, houseId: Int)
+
+    // Tarif narxi o'zgardi: har bir faol shartnoma KEYINGI TO'LOV sanasidan (joylashgan kunining
+    // keyingi oydagi sanasi) yangi narxga o'tadi
+    suspend fun scheduleNextPriceForTariff(
+        tariffId: Int,
+        houseId: Int,
+        price: Double,
+        now: Long = System.currentTimeMillis()
+    )
+
+    // Vaqti kelgan rejalashtirilgan narxlarni qo'llaydi (ilova ochilganda chaqiriladi)
+    suspend fun applyDueNextPrices(now: Long = System.currentTimeMillis()): Int
 
     // Shartnoma ma'lumotlarini to'liq yangilash
     suspend fun updateContract(contract: ContractDomain)

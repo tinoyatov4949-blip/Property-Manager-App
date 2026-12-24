@@ -82,7 +82,10 @@ fun ContractEntity.toDomain() = ContractDomain(
 
     isRegistered = isRegistered == 1, // TO'G'RI: 1 bo'lsa true
     regStartDate = regStartDate,
-    regEndDate = regEndDate
+    regEndDate = regEndDate,
+    nextPrice = nextPrice,
+    nextPriceFrom = nextPriceFrom,
+    priceAdjustment = priceAdjustment
 )
 
 fun ContractDomain.toEntity() = ContractEntity(
@@ -97,7 +100,10 @@ fun ContractDomain.toEntity() = ContractEntity(
     agreedPrice = agreedPrice,
     isRegistered = if (isRegistered) 1 else 0, // true -> 1
     regStartDate = regStartDate,
-    regEndDate = regEndDate
+    regEndDate = regEndDate,
+    nextPrice = nextPrice,
+    nextPriceFrom = nextPriceFrom,
+    priceAdjustment = priceAdjustment
 )
 
 // --- Payment ---

@@ -98,7 +98,7 @@
     <string name="update_room_error_capacity_min">Минимум %1$d чел.</string>
     <string name="update_room_error_price_blank">Введите цену</string>
     <string name="update_room_error_price_zero">Цена должна быть больше 0</string>
-    <string name="update_room_price_warning">Изменение цены повлияет на активные договоры</string>
+    <string name="update_room_price_warning">Для текущих жильцов новая цена начнёт действовать со следующей оплаты (в день их оплаты в следующем месяце). Новые жильцы заселяются по новой цене.</string>
     <string name="update_room_save">Сохранить</string>
     <string name="update_room_cancel">Отмена</string>
 
@@ -184,6 +184,9 @@
     <string name="settings_backup_subtitle">Сохранить данные на Drive</string>
     <string name="settings_restore_title">Восстановить данные</string>
     <string name="settings_restore_subtitle">Загрузить последнюю копию с Drive</string>
+    <string name="settings_restore_confirm_title">Восстановить данные?</string>
+    <string name="settings_restore_confirm_message">Вся база будет заменена копией с Drive. Все изменения после создания копии (статусы договоров, платежи, новые жильцы) пропадут. Текущая база автоматически сохранится на устройстве.</string>
+    <string name="settings_restore_confirm_action">Да, восстановить</string>
     <string name="settings_logout_title">Выйти из аккаунта</string>
 
     <!-- ProfileCard -->
@@ -1025,6 +1028,34 @@
 
     <string name="archive_title">Архив</string>
     <string name="archive_subtitle">Архивированных арендаторов: %1$d</string>
+    <string name="archive_subtitle_contracts">Завершённых договоров: %1$d</string>
+    <string name="archive_filter_all_periods">Весь период</string>
+    <string name="archive_filter_year">Год</string>
+    <string name="archive_filter_all_months">Весь год</string>
+    <string name="archive_room_label">Комната %1$s</string>
+    <string name="archive_recheckin">Заселить повторно</string>
+
+    <string name="registry_title">Реестр жильцов</string>
+    <string name="registry_subtitle">Всего людей: %1$d</string>
+    <string name="registry_button">Реестр</string>
+    <string name="registry_status_current">Проживает</string>
+    <string name="registry_status_former">Проживал ранее</string>
+    <string name="registry_birth">Дата рождения: %1$s</string>
+    <string name="registry_no_stays">Договоров нет</string>
+    <string name="registry_now">по настоящее время</string>
+
+    <string name="recheckin_title">Повторное заселение</string>
+    <string name="recheckin_note">Старый договор не изменится — для жильца будет создан новый договор.</string>
+    <string name="recheckin_pick_room">Выберите комнату</string>
+    <string name="recheckin_pick_tariff">Выберите тариф</string>
+    <string name="recheckin_date">Дата заселения</string>
+    <string name="recheckin_confirm">Заселить</string>
+    <string name="recheckin_no_rooms">Нет комнат со свободными местами</string>
+    <string name="recheckin_room_item">Комната %1$s · свободно мест: %2$d</string>
+    <string name="recheckin_tariff_item">%1$s · свободно: %2$d</string>
+    <string name="recheckin_error_active">У жильца уже есть активный договор</string>
+    <string name="recheckin_error_pick">Выберите комнату и тариф</string>
+    <string name="recheckin_error_full">В выбранной комнате не осталось мест</string>
 
 
     <string name="action_copy">Копировать</string>

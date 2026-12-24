@@ -57,6 +57,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -104,6 +105,7 @@ fun SettingsScreen(
     var showLangDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showRestoreDialog by remember { mutableStateOf(false) }
 
     // SettingsScreen ichida
     val isFineEnabled by viewModel.isFineEnabled.collectAsStateWithLifecycle()
@@ -127,6 +129,28 @@ fun SettingsScreen(
                 onLogoutClick()
             },
             onDismiss = { showLogoutDialog = false },
+        )
+    }
+
+    // Tiklash tasdiqlash dialogi: butun baza Drive'dagi nusxa bilan almashtiriladi
+    if (showRestoreDialog) {
+        AlertDialog(
+            onDismissRequest = { showRestoreDialog = false },
+            title = { Text(stringResource(R.string.settings_restore_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_restore_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRestoreDialog = false
+                        viewModel.performRestore()
+                    }
+                ) { Text(stringResource(R.string.settings_restore_confirm_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRestoreDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
         )
     }
 
@@ -281,7 +305,7 @@ fun SettingsScreen(
                         iconBgColor = MaterialTheme.colorScheme.primary.copy(0.1f),
                         iconTint = MaterialTheme.colorScheme.primary,
                         enabled = !uiState.isLoading,
-                        onClick = viewModel::performRestore,
+                        onClick = { showRestoreDialog = true },
                     )
                     SettingsDivider()
                     SettingsClickRow(

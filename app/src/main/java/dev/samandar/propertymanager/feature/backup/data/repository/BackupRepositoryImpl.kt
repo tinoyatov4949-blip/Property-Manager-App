@@ -114,6 +114,10 @@ class BackupRepositoryImpl @Inject constructor(
                     return@flow
                 }
 
+                // Xavfsizlik: bazani almashtirishdan oldin joriy bazaning nusxasini saqlaymiz.
+                // Nusxa saqlanmasa — tiklash boshlanmaydi.
+                savePreRestoreSnapshot()
+
                 database.close()
                 copyExtractedFiles(source = tempExtractDir, destination = appRoot)
 
@@ -135,6 +139,33 @@ class BackupRepositoryImpl @Inject constructor(
             emit(BackupStatus.Error(e.localizedMessage ?: "Restore muvaffaqiyatsiz tugadi"))
         }
     }.flowOn(Dispatchers.IO)
+
+    /**
+     * Tiklashdan oldin joriy bazaning nusxasini `pre_restore/<vaqt>/` papkasiga saqlaydi.
+     * Tiklash natijasi kutilgandek bo'lmasa, ma'lumotlarni shu nusxadan qaytarish mumkin.
+     * Oxirgi 3 ta nusxa saqlanadi, eskilari o'chiriladi.
+     */
+    private fun savePreRestoreSnapshot() {
+        try {
+            fileUtils.checkpoint(database)
+            val root = File(context.filesDir.parentFile!!, "pre_restore")
+            val target = File(root, System.currentTimeMillis().toString())
+            if (!target.mkdirs()) error("papka yaratilmadi")
+            fileUtils.getDatabaseFiles().forEach { src ->
+                src.copyTo(File(target, src.name), overwrite = true)
+            }
+            root.listFiles()
+                ?.filter { it.isDirectory }
+                ?.sortedByDescending { it.name }
+                ?.drop(3)
+                ?.forEach { it.deleteRecursively() }
+        } catch (e: Exception) {
+            throw IllegalStateException(
+                "Joriy bazaning nusxasini saqlab bo'lmadi, tiklash to'xtatildi: ${e.localizedMessage}",
+                e
+            )
+        }
+    }
 
     // ════════════════════════════════════════════════════════════════
     //  ✅ TUZATILGAN: Cross-partition safe ko'chirish

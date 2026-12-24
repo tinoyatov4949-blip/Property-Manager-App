@@ -98,6 +98,7 @@ fun TenantListScreen(
     detailviewmodel: TenantDetailsViewModel = hiltViewModel(),
     onTenantClick: (Int) -> Unit,
     onArchiveClick: () -> Unit = {},
+    onRegistryClick: () -> Unit = {},
     navController: NavController
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -149,6 +150,8 @@ fun TenantListScreen(
                         }
                     },
                     actions = {
+                        ArchiveButton(onClick = onRegistryClick, label = stringResource(R.string.registry_button))
+                        Spacer(Modifier.width(6.dp))
                         ArchiveButton(onClick = onArchiveClick)
                         Spacer(Modifier.width(8.dp))
                         val months = stringArrayResource(R.array.tenant_list_months)
@@ -298,7 +301,10 @@ fun TenantSearchBar(
 
 
 @Composable
-private fun ArchiveButton(onClick: () -> Unit) {
+private fun ArchiveButton(
+    onClick: () -> Unit,
+    label: String = stringResource(R.string.tenant_group_archived),
+) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
@@ -310,7 +316,7 @@ private fun ArchiveButton(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                stringResource(R.string.tenant_group_archived),
+                label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

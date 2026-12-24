@@ -79,8 +79,10 @@ import dev.samandar.propertymanager.ui.theme.PropertyManagerTheme
 import dev.samandar.propertymanager.util.LanguageManager
 import dev.samandar.propertymanager.viewmodel.dashboard.DashboardViewModel
 import dev.samandar.propertymanager.viewmodel.room.RoomListViewModel
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
@@ -94,6 +96,17 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var backupScheduler: BackupScheduler
+
+    @Inject
+    lateinit var contractRepository: dev.samandar.propertymanager.domain.repository.ContractRepository
+
+    // Har safar ilova ochilganda: vaqti kelgan (1-sanadan boshlanadigan) narxlarni qo'llaymiz
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch {
+            runCatching { contractRepository.applyDueNextPrices() }
+        }
+    }
 
     private val settingsViewModel: SettingsViewModel by viewModels()
 

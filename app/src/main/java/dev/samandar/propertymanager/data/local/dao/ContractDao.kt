@@ -16,6 +16,7 @@ data class ActiveContractDebtRow(
     val checkInDate: Long,
     val agreedPrice: Double,
     val totalPaid: Double,
+    val priceAdjustment: Double,
 )
 
 @Dao
@@ -42,6 +43,34 @@ interface ContractDao {
         ORDER BY c.id DESC
     """)
     fun getAllContracts(houseId: Int): Flow<List<ContractJoinResult>>
+
+    // Narxni rejalashtirish: shu tarifdagi FAOL shartnomalarni olamiz; har birining
+    // keyingi to'lov sanasi alohida hisoblanadi (ijarachi joylashgan kun bo'yicha).
+    @Query("SELECT * FROM contracts WHERE tariffId = :tariffId AND houseId = :houseId AND status = 'ACTIVE'")
+    suspend fun getActiveContractsByTariff(tariffId: Int, houseId: Int): List<ContractEntity>
+
+    // Bitta shartnoma uchun keyingi narx va u kuchga kiradigan sanani yozish (null — rejani bekor qilish)
+    @Query("UPDATE contracts SET nextPrice = :price, nextPriceFrom = :effectiveFrom WHERE id = :id")
+    suspend fun setNextPrice(id: Int, price: Double?, effectiveFrom: Long?)
+
+    // Vaqti kelgan rejalashtirilgan narxli shartnomalar (qo'llash repository'da hisoblanadi)
+    @Query("SELECT * FROM contracts WHERE nextPrice IS NOT NULL AND nextPriceFrom IS NOT NULL AND nextPriceFrom <= :now")
+    suspend fun getContractsWithDueNextPrice(now: Long): List<ContractEntity>
+
+    // Narxni qo'llash: yangi agreedPrice + yangilangan tuzatma, reja tozalanadi
+    @Query("UPDATE contracts SET agreedPrice = :price, priceAdjustment = :adjustment, nextPrice = NULL, nextPriceFrom = NULL WHERE id = :id")
+    suspend fun applyNextPrice(id: Int, price: Double, adjustment: Double)
+
+    // 2b. To'liq TARIX: xona o'chirilgan (roomId = NULL) shartnomalar ham yo'qolmaydi (LEFT JOIN)
+    @Query("""
+        SELECT c.*, COALESCE(r.number, '—') as roomNumber, t.fullName as tenantName, t.photoPath as tenantPhotoPath
+        FROM contracts c
+        LEFT JOIN rooms r ON c.roomId = r.id
+        INNER JOIN tenants t ON c.tenantId = t.id
+        WHERE c.houseId = :houseId
+        ORDER BY c.checkInDate DESC
+    """)
+    fun getContractHistory(houseId: Int): Flow<List<ContractJoinResult>>
 
     // 3. ID bo'yicha olish
     @Query("SELECT * FROM contracts WHERE id = :id AND houseId = :houseId LIMIT 1")
@@ -252,6 +281,7 @@ interface ContractDao {
         c.id AS contractId,
         c.checkInDate AS checkInDate,
         c.agreedPrice AS agreedPrice,
+        c.priceAdjustment AS priceAdjustment,
         COALESCE(SUM(p.amount), 0.0) AS totalPaid
     FROM contracts c
     LEFT JOIN payments p ON p.contractId = c.id
