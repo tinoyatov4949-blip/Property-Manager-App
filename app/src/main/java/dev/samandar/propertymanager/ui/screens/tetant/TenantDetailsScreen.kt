@@ -86,6 +86,7 @@ import dev.samandar.propertymanager.domain.model.ContractStatus
 import dev.samandar.propertymanager.domain.model.PaymentDomain
 import dev.samandar.propertymanager.domain.model.PaymentStatus
 import dev.samandar.propertymanager.ui.components.AppSnackbar
+import dev.samandar.propertymanager.ui.navigation.Screen
 import dev.samandar.propertymanager.ui.propiska.viewmodel.RegistrationViewModel
 import dev.samandar.propertymanager.ui.screens.dashboard.components.CustomBackIcon
 import dev.samandar.propertymanager.ui.screens.tetant.components.RegistrationEditDialog
@@ -321,9 +322,39 @@ fun TenantDetailsScreen(
                             )
                         }
 
-                        if (isActive) {
-                            item { MonthDebtCard(contract.monthDebts) }
+                        item {
+                            MonthDebtCard(
+                                title = stringResource(R.string.month_debt_title),
+                                debts = contract.monthDebts,
+                                onPay = if (!isActive && contract.monthDebts.isEmpty()) null else {
+                                    {
+                                        navController.navigate(
+                                            Screen.AddPayment.createRoute(contract.contract.houseId, contract.contract.id)
+                                        )
+                                    }
+                                }
+                            )
                         }
+
+                        // Oldingi shartnomalardan qolgan qarzlar
+                        uiState.previousContracts
+                            .filter { it.monthDebts.isNotEmpty() }
+                            .forEach { previous ->
+                                item {
+                                    val format = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+                                    val from = format.format(Date(previous.contract.checkInDate))
+                                    val to = previous.contract.endDate?.let { format.format(Date(it)) } ?: "—"
+                                    MonthDebtCard(
+                                        title = stringResource(R.string.month_debt_previous, "$from – $to"),
+                                        debts = previous.monthDebts,
+                                        onPay = {
+                                            navController.navigate(
+                                                Screen.AddPayment.createRoute(previous.contract.houseId, previous.contract.id)
+                                            )
+                                        }
+                                    )
+                                }
+                            }
 
                         item {
                             PaymentsHistoryCard(
@@ -1077,7 +1108,11 @@ private fun formatBirthDate(millis: Long): String =
 // ----------------------------------------------------------------------------------
 
 @Composable
-private fun MonthDebtCard(debts: List<dev.samandar.propertymanager.viewmodel.tenant.MonthDebt>) {
+private fun MonthDebtCard(
+    title: String,
+    debts: List<dev.samandar.propertymanager.domain.model.MonthDebt>,
+    onPay: (() -> Unit)? = null,
+) {
     val months = stringArrayResource(R.array.add_payment_months)
     fun money(value: Double) = String.format(Locale.US, "%,.0f", value).replace(',', ' ')
 
@@ -1091,7 +1126,7 @@ private fun MonthDebtCard(debts: List<dev.samandar.propertymanager.viewmodel.ten
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                stringResource(R.string.month_debt_title),
+                title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1122,6 +1157,15 @@ private fun MonthDebtCard(debts: List<dev.samandar.propertymanager.viewmodel.ten
                         money(debts.sumOf { it.debt }),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+            if (onPay != null) {
+                Button(onClick = onPay, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(
+                            if (debts.isEmpty()) R.string.month_debt_accept else R.string.month_debt_pay
+                        )
                     )
                 }
             }

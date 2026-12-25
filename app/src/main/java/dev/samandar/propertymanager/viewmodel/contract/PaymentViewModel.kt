@@ -5,6 +5,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.combine
+import dev.samandar.propertymanager.domain.model.ContractDomain
+import dev.samandar.propertymanager.domain.model.ContractStatus
+import dev.samandar.propertymanager.domain.model.MonthDebt
+import dev.samandar.propertymanager.domain.model.monthDebts
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.samandar.propertymanager.R
 import dev.samandar.propertymanager.domain.model.ContractWithDetails
@@ -73,6 +78,8 @@ class PaymentViewModel @Inject constructor(
 
     private val houseId: Int = savedStateHandle.get<Int>("houseId") ?: 0
 
+    private val requestedContractId: Int = savedStateHandle.get<Int>("contractId") ?: -1
+
     private val _uiState = MutableStateFlow(PaymentUiState())
     val uiState: StateFlow<PaymentUiState> = _uiState.asStateFlow()
 
@@ -80,7 +87,16 @@ class PaymentViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
 
     val allContracts: StateFlow<List<ContractWithDetails>> =
-        contractRepository.getActiveContracts(houseId)
+        combine(
+            contractRepository.getActiveContracts(houseId),
+            contractRepository.getContractHistory(houseId),
+        ) { active, history ->
+            // Chiqib ketgan ijarachi qarzini to'lash: faqat so'ralgan tugagan shartnoma qo'shiladi
+            val finished = history.filter {
+                it.contract.id == requestedContractId && it.contract.status == ContractStatus.FINISHED
+            }
+            active + finished
+        }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -88,6 +104,13 @@ class PaymentViewModel @Inject constructor(
             )
 
     private var calcJob: Job? = null
+
+    /** Tugagan shartnomaning birinchi qarzdor oyi (bo'lmasa null). */
+    suspend fun firstDebtMonth(contract: ContractDomain): MonthDebt? = monthDebts(
+        contract = contract,
+        payments = paymentRepository.getPaymentsByContract(contract.id, houseId),
+        now = System.currentTimeMillis(),
+    ).firstOrNull()
 
     /**
      * Tanlangan shartnoma + oy/yil bo'yicha qarz va jarimani markazlashgan
@@ -311,11 +334,19 @@ class PaymentViewModel @Inject constructor(
                 )
             }
 
-        val fineSettings = fineSettingsRepository.getFineSettings()
+        val savedSettings = fineSettingsRepository.getFineSettings()
+        val contract = allContracts.value.first { it.contract.id == contractId }.contract
+        val isFinished = contract.status == ContractStatus.FINISHED
+        // Chiqib ketgan ijarachiga jarima hisoblanmaydi
+        val fineSettings = if (isFinished) savedSettings.copy(isEnabled = false) else savedSettings
+        // Tugagan shartnomada qarzsiz (yoki ijaradan tashqari) oy uchun to'lov olinmaydi
+        val charged = !isFinished || monthDebts(contract, payments, System.currentTimeMillis())
+            .any { it.year == year && it.month == month }
+        val price = if (charged) totalContractPrice else 0.0
 
         return financeResolver.resolve(
             contractStartDateMillis = checkInDate,
-            agreedPrice = totalContractPrice,
+            agreedPrice = price,
             year = year,
             month = month,
             paymentsThisMonth = paymentsThisMonth,

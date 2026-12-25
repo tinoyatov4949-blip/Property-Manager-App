@@ -168,6 +168,17 @@ fun AddPaymentScreen(
 
     val months = stringArrayResource(R.array.add_payment_months)
 
+    // Darhol birinchi qarzdor oy tanlanadi
+    LaunchedEffect(selectedContract?.contract?.id) {
+        val contract = selectedContract?.contract
+        if (contract != null) {
+            viewModel.firstDebtMonth(contract)?.let {
+                selectedYear = it.year
+                selectedMonth = it.month
+            }
+        }
+    }
+
     // Kontrakt / oy / yil / to'lov sanasi o'zgarganda — qarz VA jarima birgalikda qayta hisoblanadi
     LaunchedEffect(selectedContract, selectedMonth, selectedYear, paymentDate) {
         selectedContract?.let {
@@ -243,6 +254,38 @@ fun AddPaymentScreen(
                         photoPath = selectedContract?.photoPath,
                         fullName = selectedContract?.tenantName ?: ""
                     )
+                }
+            }
+
+            // Kimdan to'lov olinayotgani doim yuqorida ko'rinadi
+            if (initialContractId != null) {
+                selectedContract?.let { details ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                stringResource(R.string.payment_from),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                details.tenantName,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                stringResource(R.string.contract_room_value, details.roomNumber),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
                 }
             }
 

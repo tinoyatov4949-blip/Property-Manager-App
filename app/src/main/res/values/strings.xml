@@ -1137,4 +1137,10 @@
     <string name="month_debt_none">Qarz yo\'q</string>
     <string name="month_debt_details">Narx %1$s · to\'langan %2$s</string>
     <string name="month_debt_total">Umumiy qarz</string>
+    <string name="month_debt_previous">Oldingi shartnoma qarzi %1$s</string>
+    <string name="archive_price">Narx: %1$s</string>
+    <string name="archive_debt">To\'lanmagan: %1$s</string>
+    <string name="month_debt_pay">Qarzni to\'lash</string>
+    <string name="month_debt_accept">To\'lov qabul qilish</string>
+    <string name="payment_from">Kimdan to\'lov</string>
 </resources>

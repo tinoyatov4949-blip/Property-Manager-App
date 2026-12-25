@@ -274,13 +274,20 @@ private fun ArchiveContractCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (item.debt > 0.0) {
+                Text(
+                    stringResource(R.string.archive_debt, "%,.0f".format(item.debt)),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "%,.0f".format(item.agreedPrice),
+                    stringResource(R.string.archive_price, "%,.0f".format(item.agreedPrice)),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

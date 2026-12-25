@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.samandar.propertymanager.domain.model.ContractStatus
+import dev.samandar.propertymanager.domain.model.monthDebts
 import dev.samandar.propertymanager.domain.repository.ContractRepository
+import dev.samandar.propertymanager.domain.repository.PaymentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ data class ArchiveItem(
     val checkInDate: Long,
     val endDate: Long?,
     val agreedPrice: Double,
+    val debt: Double,
 )
 
 data class ArchiveUiState(
@@ -50,6 +53,7 @@ data class ArchiveUiState(
 @HiltViewModel
 class ArchiveViewModel @Inject constructor(
     contractRepository: ContractRepository,
+    private val paymentRepository: PaymentRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -94,6 +98,11 @@ class ArchiveViewModel @Inject constructor(
                     checkInDate = details.contract.checkInDate,
                     endDate = details.contract.endDate,
                     agreedPrice = details.contract.agreedPrice,
+                    debt = monthDebts(
+                        contract = details.contract,
+                        payments = paymentRepository.getPaymentsByContract(details.contract.id, houseId),
+                        now = System.currentTimeMillis(),
+                    ).sumOf { it.debt },
                 )
             }
 

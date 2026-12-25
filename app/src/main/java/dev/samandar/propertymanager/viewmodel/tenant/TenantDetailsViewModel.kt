@@ -8,6 +8,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.samandar.propertymanager.domain.model.ContractDomain
 import dev.samandar.propertymanager.domain.model.ContractStatus
+import dev.samandar.propertymanager.domain.model.MonthDebt
+import dev.samandar.propertymanager.domain.model.monthDebts
 import dev.samandar.propertymanager.domain.model.PaymentDomain
 import dev.samandar.propertymanager.domain.model.PaymentStatus
 import dev.samandar.propertymanager.domain.model.RoomDomain
@@ -54,40 +56,6 @@ data class PaymentGroup(
 ) {
     val hasFine: Boolean get() = isFineEnabled && totalFineAmount > 0.0
     val isFineSettled: Boolean get() = unpaidFineAmount <= 0.0
-}
-
-/** Qarzi bor bitta oy (jarimasiz). */
-data class MonthDebt(
-    val year: Int,
-    val month: Int,
-    val price: Double,
-    val paid: Double,
-) {
-    val debt: Double get() = (price - paid).coerceAtLeast(0.0)
-}
-
-/** Joylashgan oydan joriy oygacha qarzi bor oylar (bosh sahifadagi hisob bilan bir xil davr). */
-private fun monthDebts(
-    contract: ContractDomain,
-    payments: List<PaymentDomain>,
-    now: Long,
-): List<MonthDebt> {
-    fun monthIndex(millis: Long): Int {
-        val c = java.util.Calendar.getInstance().apply { timeInMillis = millis }
-        return c.get(java.util.Calendar.YEAR) * 12 + c.get(java.util.Calendar.MONTH)
-    }
-    val first = monthIndex(contract.checkInDate)
-    val last = maxOf(first, monthIndex(now))
-    return (first..last).map { index ->
-        val year = index / 12
-        val month = index % 12 + 1
-        MonthDebt(
-            year = year,
-            month = month,
-            price = contract.priceFor(year, month),
-            paid = payments.filter { it.year == year && it.month == month }.sumOf { it.amount },
-        )
-    }.filter { it.debt > 0.0 }
 }
 
 data class ContractWithPayments(

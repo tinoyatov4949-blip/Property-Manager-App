@@ -1109,4 +1109,10 @@
     <string name="month_debt_none">Долгов нет</string>
     <string name="month_debt_details">Цена %1$s · оплачено %2$s</string>
     <string name="month_debt_total">Общий долг</string>
+    <string name="month_debt_previous">Долг по прошлому договору %1$s</string>
+    <string name="archive_price">Цена: %1$s</string>
+    <string name="archive_debt">Не оплачено: %1$s</string>
+    <string name="month_debt_pay">Оплатить долг</string>
+    <string name="month_debt_accept">Принять оплату</string>
+    <string name="payment_from">Оплата от</string>
 </resources>
