@@ -119,13 +119,18 @@ class BackupRepositoryImpl @Inject constructor(
                 savePreRestoreSnapshot()
 
                 database.close()
+                // Eski bazaning jurnal fayllari tiklangan bazaga aralashmasligi kerak
+                val dbPath = context.getDatabasePath(AppDatabase.DB_NAME).path
+                File("$dbPath-wal").delete()
+                File("$dbPath-shm").delete()
                 copyExtractedFiles(source = tempExtractDir, destination = appRoot)
 
                 // ✅ Ko'chirishdan keyin tekshirish
                 val tenantPhotosDir = File(context.filesDir, "tenant_photos")
                 val restoredPhotos = tenantPhotosDir.listFiles()?.size ?: 0
 
-                AppDatabase.rebuildAfterRestore(context)
+                // Jarayon to'liq qayta ishga tushadi: eski ulanish qayta ochilsa,
+                // eski versiyadagi bazani yangilay olmaydi (migratsiya xatosi)
                 restartApp()
 
                 emit(BackupStatus.Success)
@@ -200,5 +205,6 @@ class BackupRepositoryImpl @Inject constructor(
                 )
             }
         context.startActivity(intent)
+        Runtime.getRuntime().exit(0)
     }
 }

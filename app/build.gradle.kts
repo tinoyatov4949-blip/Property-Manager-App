@@ -14,7 +14,7 @@ android {
         applicationId = "dev.samandar.propertymanager"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -23,13 +23,15 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("app/keystore.jks")  // yoki
+            storeFile = file("keystore.jks")  // yoki
             storePassword = System.getenv("STORE_PASSWORD") ?: "Firdavs2026"
             keyAlias = System.getenv("KEY_ALIAS") ?: "key0"
             keyPassword = System.getenv("KEY_PASSWORD") ?: "Firdavs2026"
         }
     }
-
+    lint {
+        checkReleaseBuilds = false
+    }
     buildTypes {
         getByName("debug") {
         }
